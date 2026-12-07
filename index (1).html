@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>blazerz.xyz</title>
+<style>
+:root{--accent:#ff9d42;--bg1:hsl(22 35% 7%);--bg2:hsl(22 40% 15%);--g1:hsla(22,90%,55%,.35);--g2:hsla(62,85%,50%,.22);--dim:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+input,textarea{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit}
+body{height:100vh;height:100dvh;overflow:hidden;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+ background:radial-gradient(70% 50% at 10% 0%,var(--g1),transparent 70%),radial-gradient(60% 50% at 100% 100%,var(--g2),transparent 70%),linear-gradient(160deg,var(--bg1),var(--bg2));background-attachment:fixed}
+.ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+input[type=range]{accent-color:var(--accent)}
+
+/* жидкое стекло */
+.gl{background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.05),0 8px 24px rgba(0,0,0,.28)}
+
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#dim{position:fixed;inset:0;background:#000;opacity:var(--dim);pointer-events:none;z-index:300}
+
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;background:var(--bg1);transition:opacity .8s}
+.nft{width:130px;height:130px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:60px;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px) rotate(3deg)}}
+#greet{margin-top:24px;font-size:26px;font-weight:500;opacity:0;animation:fi 1s .3s forwards}
+@keyframes fi{to{opacity:1}}
+
+#auth{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:190;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:opacity .5s}
+.box{padding:30px;border-radius:28px;text-align:center;max-width:320px;width:90%}
+.box input{width:100%;padding:13px;margin:16px 0;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.25);color:#fff;text-align:center;outline:none;font-size:16px}
+.btn{display:inline-block;padding:11px 26px;border-radius:14px;border:none;background:var(--accent);color:#111;font-weight:600;cursor:pointer;text-decoration:none;font-size:15px}
+.btn:active{transform:scale(.95)}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff}
+
+#app{position:fixed;inset:0;z-index:10;opacity:0;transition:opacity .5s}
+
+/* аватары и меню */
+.side{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:60;display:flex;flex-direction:column;gap:10px}
+.side.left{left:calc(14px + env(safe-area-inset-left,0px));align-items:flex-start}
+.side.right{right:calc(14px + env(safe-area-inset-right,0px));align-items:flex-end}
+.avatar{width:54px;height:54px;border-radius:50%;border:2px solid var(--accent);cursor:pointer;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;padding:0;position:relative}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.menu{display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.side.right .menu{align-items:flex-end}
+.menu.open{pointer-events:auto}
+.mi{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;cursor:pointer;opacity:0;transform:translateY(-10px) scale(.85);transition:opacity .3s,transform .3s cubic-bezier(.175,.885,.32,1.275)}
+.menu.open .mi{opacity:1;transform:none}
+.mi.app{border-radius:13px;border:none;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 14px rgba(0,0,0,.35)}
+.mi.app svg{width:26px;height:26px}
+.pop{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.15)}}
+
+/* поиск */
+.search{position:absolute;z-index:60;top:calc(env(safe-area-inset-top,0px) + 18px);left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 150px));height:46px;border-radius:23px;display:flex;align-items:center;gap:8px;padding:0 8px 0 14px}
+.search input{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font-size:16px}
+.search input::placeholder{color:rgba(255,255,255,.55)}
+.search input::-webkit-search-cancel-button{display:none}
+.search .x{background:none;border:none;width:30px;height:30px;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:.7}
+.search.has .x{display:flex}
+
+/* лента */
+#feed{position:absolute;inset:0;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 82px) 84px 100px}
+.head{max-width:700px;margin:12px auto 18px;text-align:center}
+.head h1{font-size:24px;font-weight:600}
+.head p{opacity:.65;font-size:14px;margin-top:4px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 14px;border-radius:16px;font-size:13px;cursor:pointer;border:1px solid rgba(255,255,255,.22);color:#fff}
+.chip.on{background:var(--accent);color:#111;border-color:var(--accent)}
+.grid{columns:5 220px;column-gap:14px}
+.card{break-inside:avoid;margin-bottom:14px;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.card img{display:block;width:100%;height:auto;min-height:120px;cursor:pointer;background:rgba(255,255,255,.05)}
+.cap{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px 6px 12px;font-size:13px}
+.cap span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
+.like{background:none;border:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,.5);transition:color .2s;flex:none}
+.like svg{fill:none}
+.like.on{color:var(--accent)}
+.like.on svg{fill:currentColor}
+#note{text-align:center;opacity:.7;font-size:14px;padding:16px}
+@media(max-width:600px){#feed{padding-left:10px;padding-right:10px}.grid{columns:2 140px;column-gap:10px}.card{margin-bottom:10px}}
+
+/* окна */
+#modal{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
+#modal.open{display:flex}
+.profile{border-radius:28px;padding:28px;max-width:380px;width:100%;max-height:90vh;overflow:auto;text-align:center;background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.08)),rgba(20,16,14,.55)}
+.profile.wide{max-width:760px;padding:14px}
+.lbimg{display:block;max-width:100%;max-height:70vh;margin:0 auto 10px;border-radius:16px}
+.profile .big{width:96px;height:96px;margin:0 auto 12px;font-size:38px;cursor:default}
+.profile h2{font-size:22px}
+.sub{opacity:.6;font-size:13px;margin:4px 0 14px}
+.profile p{font-size:14px;line-height:1.5;opacity:.85;margin-bottom:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:16px}
+.tag{padding:4px 12px;border-radius:12px;background:rgba(255,255,255,.1);font-size:12px}
+.stats{display:flex;justify-content:space-around;margin-bottom:18px}
+.stats b{display:block;font-size:20px;color:var(--accent)}
+.stats small{opacity:.6;font-size:12px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.row .mi{opacity:1;transform:none}
+
+.fld{width:100%;padding:12px 14px;margin-bottom:10px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:16px;outline:none;text-align:left}
+textarea.fld{resize:none;height:84px}
+.sw{display:flex;gap:10px;justify-content:center;margin:8px 0 18px}
+.sw i{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid transparent;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.sw i.on{border-color:#fff}
+.bio{opacity:.8;font-size:14px;line-height:1.45;margin-bottom:14px;word-break:break-word}
+#toast{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);left:50%;transform:translate(-50%,30px);opacity:0;padding:11px 20px;border-radius:20px;z-index:250;transition:all .35s;font-size:14px;max-width:90vw;text-align:center;pointer-events:none}
+#toast.show{transform:translate(-50%,0);opacity:1}
+
+.bar{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);right:16px;z-index:100;display:flex;gap:4px;padding:4px;border-radius:26px}
+.bar button{background:none;border:none;width:42px;height:42px;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.85}
+#settings{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);right:16px;z-index:100;width:230px;padding:16px;border-radius:22px;display:none;flex-direction:column;gap:10px}
+#settings.open{display:flex}
+#settings label{font-size:12px;opacity:.7}
+#settings select{background:rgba(0,0,0,.3);color:#fff;border:1px solid rgba(255,255,255,.2);padding:7px;border-radius:10px}
+#settings input[type=color]{width:100%;height:30px;border:none;border-radius:8px;background:none}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></symbol>
+ <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></symbol>
+ <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.5-7.5-10A4.3 4.3 0 0 1 12 7.5 4.3 4.3 0 0 1 19.5 10c0 5.5-7.5 10-7.5 10z"/></symbol>
+ <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+ <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+ <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+</defs></svg>
+
+<canvas id="fx"></canvas>
+<div id="dim"></div>
+<div id="toast" class="gl"></div>
+
+<div id="intro"><div class="nft gl" id="nftIcon">🍂</div><div id="greet">Добрый день</div></div>
+
+<div id="auth"><div class="box gl">
+  <h3 id="authTitle">Как тебя зовут?</h3>
+  <input id="nameIn" maxlength="20" placeholder="Введите имя..." autocomplete="off">
+  <button class="btn" id="loginBtn">Войти</button>
+</div></div>
+
+<div id="app">
+  <div class="side left">
+    <button class="avatar gl" id="userBtn" aria-label="Профиль">?</button>
+    <div class="menu" id="userMenu">
+      <button class="mi gl" id="myProfile" aria-label="Мой профиль" title="Мой профиль"><svg class="ic"><use href="#i-user"/></svg></button>
+      <button class="mi gl" id="renameBtn" aria-label="Редактировать профиль" title="Редактировать профиль"><svg class="ic"><use href="#i-pen"/></svg></button>
+      <button class="mi gl" id="logoutBtn" aria-label="Выйти" title="Выйти"><svg class="ic"><use href="#i-out"/></svg></button>
+    </div>
+  </div>
+
+  <div class="search gl" id="searchBox">
+    <svg class="ic"><use href="#i-search"/></svg>
+    <input id="q" type="search" placeholder="Поиск изображений" enterkeyhint="search" autocomplete="off">
+    <button class="x" id="qx" aria-label="Очистить"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+
+  <div class="side right">
+    <button class="avatar gl" id="ownerBtn" aria-label="Автор сайта"><span id="ownerLetter"></span><img id="ownerImg" alt=""></button>
+    <div class="menu" id="ownerMenu"></div>
+  </div>
+
+  <div id="feed">
+    <div class="head">
+      <h1 id="hello"></h1><p id="sub"></p>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p id="note"></p>
+  </div>
+
+  <div class="bar gl">
+    <button id="sound" aria-label="Звук"><svg class="ic"><use id="soundUse" href="#i-sound"/></svg></button>
+    <button id="openSet" aria-label="Настройки"><svg class="ic"><use href="#i-set"/></svg></button>
+  </div>
+  <div id="settings" class="gl">
+    <label>Яркость сайта:</label><input type="range" id="bright" min="50" max="100" value="100">
+    <label>Время года:</label>
+    <select id="seasonSel"><option value="autumn">🍂 Осень</option><option value="winter">❄️ Зима</option></select>
+    <label>Цвет темы:</label><input type="color" id="accentIn" value="#ff9d42">
+  </div>
+</div>
+
+<div id="modal"><div class="profile gl" id="profileBox"></div></div>
+
+<script>
+/* ===== НАСТРОЙКИ ВЛАДЕЛЬЦА ===== */
+const OWNER = {
+  name: 'Blazerz',
+  avatar: 'avatar.jpg',   /* положи свою картинку рядом с index.html */
+  bio: 'Привет! Это моя страница. Здесь я делюсь контентом, общаюсь с подписчиками и показываю свои проекты.',
+  tags: ['Творчество', 'Игры', 'Стримы'],
+  stats: [['1.2K','подписчиков'],['48','проектов'],['2024','с нами с']],
+  links: [
+    {app:'tg', label:'Telegram', url:'https://t.me/your_name'},
+    {app:'ds', label:'Discord',  url:'https://discord.gg/your_invite'},
+    {app:'da', label:'Донат',    url:'https://www.donationalerts.com/r/your_name'},
+    {app:'bo', label:'Boosty',   url:'https://boosty.to/your_name'}
+  ]
+};
+/* иконки приложений (упрощённые). Можно заменить svg на официальные логотипы */
+const APPS = {
+  tg:{bg:'linear-gradient(#37aee2,#1e96c8)',svg:'<path fill="#fff" d="M21.6 3.4 2.9 10.6l5.7 2.1 2 6.5 3.1-3.6 4.6 3.4z"/><path d="M8.6 12.7 21.600 3.4" stroke="#1e96c8" stroke-width="1.2" fill="none"/>'},
+  ds:{bg:'#5865f2',svg:'<path fill="#fff" d="M18.8 6.2A15 15 0 0 0 15.1 5l-.5.9a13 13 0 0 0-4.200 0L9.900 5a15 15 0 0 0-3.700 1.200C3.900 9.700 3.300 13 3.600 16.300a15 15 0 0 0 4.600 2.300l1-1.600a10 10 0 0 1-1.600-.8l.4-.3a10.700 10.700 0 0 0 9.200 0l.4.3c-.5.3-1 .6-1.600.8l1 1.600a15 15 0 0 0 4.600-2.300c.4-3.800-.6-7.100-2.800-10.100z"/><circle cx="9.200" cy="12.300" r="1.500" fill="#5865f2"/><circle cx="14.800" cy="12.300" r="1.500" fill="#5865f2"/>'},
+  da:{bg:'linear-gradient(#ff9a2e,#f06d00)',svg:'<path fill="#fff" d="M12 19.500s-7-4.200-7-9.100C5 8 6.800 6.300 8.900 6.300c1.200 0 2.200.6 3.100 1.600.9-1 1.900-1.600 3.100-1.600 2.100 0 3.900 1.700 3.900 4.100 0 4.900-7 9.100-7 9.100z"/>'},
+  bo:{bg:'linear-gradient(#f7842f,#ee4a2b)',svg:'<path fill="#fff" d="M13.500 3 6 13.500h4.500L9.500 21 18 10h-4.800z"/>'}
+};
+const appIcon = t => `<svg viewBox="0 0 24 24">${APPS[t].svg}</svg>`;
+/* ================================= */
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+const jparse = (s,d) => {try{return JSON.parse(s)||d}catch(e){return d}};
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let user = null;
+
+function greeting(){
+  const h = new Date().getHours();
+  return h>=5&&h<12?'Доброе утро':h>=12&&h<18?'Добрый день':h>=18&&h<23?'Добрый вечер':'Доброй ночи';
+}
+let toastT;
+function say(text){
+  const t = $('toast');
+  t.textContent = user ? user+', '+text : text;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ===== тема: цвет меняет фон, стекло, кнопки, лайки ===== */
+let accent = '#ff9d42';
+function hue(hex){
+  const r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255;
+  const mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);let h=0;
+  if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h=Math.round(h*60);if(h<0)h+=360}
+  return h;
+}
+function setTheme(hex){
+  accent = hex;const h = hue(hex),s = document.documentElement.style;
+  s.setProperty('--accent',hex);
+  s.setProperty('--bg1',`hsl(${h} 35% 7%)`);
+  s.setProperty('--bg2',`hsl(${h} 40% 15%)`);
+  s.setProperty('--g1',`hsla(${h},90%,55%,.35)`);
+  s.setProperty('--g2',`hsla(${(h+40)%360},85%,50%,.22)`);
+  store.set('accent',hex);
+}
+
+/* ===== заставка и вход ===== */
+const saved = store.get('siteUser');
+$('greet').textContent = greeting() + (saved ? ', '+saved : '');
+setTimeout(()=>{
+  $('intro').style.opacity = '0';
+  setTimeout(()=>{ $('intro').style.visibility='hidden'; saved ? launch(saved) : showAuth(); }, 800);
+}, 1500);
+function showAuth(){ $('auth').style.visibility='visible'; $('auth').style.opacity='1'; $('nameIn').focus(); }
+function login(){
+  const v = $('nameIn').value.trim(); if(!v) return;
+  store.set('siteUser', v);
+  if(!store.get('firstVisit')) store.set('firstVisit', new Date().toLocaleDateString('ru-RU'));
+  $('authTitle').textContent = 'Привет, '+v+'!';
+  setTimeout(()=>{ $('auth').style.opacity='0'; setTimeout(()=>{$('auth').style.visibility='hidden'; launch(v)},500); }, 700);
+}
+$('loginBtn').onclick = login;
+$('nameIn').addEventListener('keydown', e=>{ if(e.key==='Enter') login(); });
+
+function launch(name){
+  user = name;
+  const visits = (+store.get('visits')||0)+1; store.set('visits', visits);
+  applyProfile();
+  $('hello').textContent = greeting()+', '+name+'!';
+  $('app').style.opacity = '1';
+  initFeed();
+  setTimeout(()=>say(visits>1 ? 'рады видеть снова! Визит №'+visits : 'добро пожаловать!'), 600);
+}
+
+/* ===== меню автора (справа) ===== */
+$('ownerLetter').textContent = OWNER.name[0];
+$('ownerImg').onerror = e => e.target.remove();
+$('ownerImg').src = OWNER.avatar;
+const linkHTML = (l,cls) => `<a class="${cls}" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.label)}" aria-label="${esc(l.label)}" style="background:${APPS[l.app].bg}">${appIcon(l.app)}</a>`;
+$('ownerMenu').innerHTML = OWNER.links.map(l=>linkHTML(l,'mi app')).join('') +
+  `<button class="mi gl" id="ownerProfile" aria-label="Профиль автора" title="Профиль автора"><svg class="ic"><use href="#i-user"/></svg></button>`;
+
+function bindMenu(btn, menu){
+  btn.onclick = ()=>{
+    btn.classList.add('pop'); setTimeout(()=>btn.classList.remove('pop'),300);
+    const open = menu.classList.toggle('open');
+    menu.querySelectorAll('.mi').forEach((p,i)=>p.style.transitionDelay = open ? i*.06+'s' : '0s');
+  };
+}
+bindMenu($('userBtn'), $('userMenu'));
+bindMenu($('ownerBtn'), $('ownerMenu'));
+
+/* ===== окна ===== */
+function openModal(html, wide){
+  $('profileBox').className = 'profile gl'+(wide?' wide':'');
+  $('profileBox').innerHTML = html; $('modal').classList.add('open');
+}
+$('modal').onclick = e=>{ if(e.target===$('modal')) $('modal').classList.remove('open'); };
+document.addEventListener('click', e=>{
+  if(e.target.closest('#settings, #openSet')) return;
+  $('settings').classList.remove('open');
+});
+$('ownerMenu').addEventListener('click', e=>{
+  if(!e.target.closest('#ownerProfile')) return;
+  openModal(`
+    <div class="avatar gl big">${esc(OWNER.name[0])}<img src="${esc(OWNER.avatar)}" alt="" onerror="this.remove()"></div>
+    <h2>${esc(OWNER.name)}</h2><div class="sub">Автор сайта</div>
+    <p>${esc(OWNER.bio)}</p>
+    <div class="tags">${OWNER.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+    <div class="stats">${OWNER.stats.map(s=>`<div><b>${esc(s[0])}</b><small>${esc(s[1])}</small></div>`).join('')}</div>
+    <div class="row">${OWNER.links.map(l=>linkHTML(l,'mi app')).join('')}</div>`);
+});
+/* ===== профиль гостя: аватар, имя, о себе, цвет рамки ===== */
+const RINGS = ['', '#ff453a', '#ff9f0a', '#30d158', '#0a84ff', '#bf5af2', '#ffffff'];
+let prof = jparse(store.get('profile'), {});
+const avHTML = () => prof.avatar ? `<img src="${esc(prof.avatar)}" alt="">` : esc(user[0].toUpperCase());
+function applyProfile(){
+  $('userBtn').innerHTML = avHTML();
+  $('userBtn').style.borderColor = prof.ring || '';
+}
+function viewProfile(){
+  openModal(`
+    <div class="avatar gl big" style="border-color:${esc(prof.ring||'')}">${avHTML()}</div>
+    <h2>${esc(user)}</h2><div class="sub">Гость сайта</div>
+    ${prof.bio?`<p class="bio">${esc(prof.bio)}</p>`:''}
+    <div class="stats">
+      <div><b>${esc(store.get('visits')||1)}</b><small>визитов</small></div>
+      <div><b>${liked.size}</b><small>лайков</small></div>
+      <div><b>${esc(store.get('firstVisit')||'—')}</b><small>с нами с</small></div>
+    </div>
+    <div class="row"><button class="btn" id="mEdit">Редактировать</button><button class="btn ghost" id="mClose">Закрыть</button></div>`);
+  $('mEdit').onclick = editProfile;
+  $('mClose').onclick = ()=>$('modal').classList.remove('open');
+}
+function editProfile(){
+  const d = {avatar: prof.avatar||'', ring: prof.ring||''};
+  openModal(`
+    <div class="avatar gl big" id="edAv"></div>
+    <div class="row" style="margin-bottom:16px">
+      <label class="btn ghost" for="edFile" style="margin:0">Выбрать фото</label>
+      <button class="btn ghost" id="edRm">Убрать</button>
+    </div>
+    <input type="file" id="edFile" accept="image/*" hidden>
+    <input class="fld" id="edName" maxlength="20" placeholder="Имя" value="${esc(user)}">
+    <textarea class="fld" id="edBio" maxlength="120" placeholder="О себе (до 120 символов)">${esc(prof.bio||'')}</textarea>
+    <div class="sub">Цвет рамки аватара</div>
+    <div class="sw" id="edSw">${RINGS.map(c=>`<i data-c="${c}" style="background:${c||'var(--accent)'}"></i>`).join('')}</div>
+    <div class="row"><button class="btn" id="edSave">Сохранить</button><button class="btn ghost" id="edCancel">Отмена</button></div>`);
+  const paint = ()=>{
+    const av = $('edAv');
+    av.innerHTML = d.avatar ? `<img src="${esc(d.avatar)}" alt="">` : esc(($('edName').value.trim()||user)[0].toUpperCase());
+    av.style.borderColor = d.ring||'';
+    $('edSw').querySelectorAll('i').forEach(i=>i.classList.toggle('on', i.dataset.c===d.ring));
+  };
+  paint();
+  $('edName').oninput = paint;
+  $('edSw').onclick = e=>{ const i=e.target.closest('i'); if(i){ d.ring=i.dataset.c; paint(); } };
+  $('edRm').onclick = ()=>{ d.avatar=''; paint(); };
+  $('edFile').onchange = e=>{
+    const f = e.target.files[0]; if(!f) return;
+    const rd = new FileReader();
+    rd.onload = ()=>{
+      const im = new Image();
+      im.onload = ()=>{
+        const c = document.createElement('canvas'); c.width=c.height=192;
+        const m = Math.min(im.width,im.height);
+        c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,192,192);
+        d.avatar = c.toDataURL('image/jpeg',.85); paint();
+      };
+      im.onerror = ()=>say('не получилось открыть это фото');
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+  };
+  $('edCancel').onclick = viewProfile;
+  $('edSave').onclick = ()=>{
+    const name = $('edName').value.trim() || user;
+    prof = {avatar:d.avatar, ring:d.ring, bio:$('edBio').value.trim()};
+    const ok1 = store.set('profile', JSON.stringify(prof));
+    store.set('siteUser', name); user = name;
+    $('hello').textContent = greeting()+', '+name+'!';
+    applyProfile();
+    $('modal').classList.remove('open');
+    say(ok1 ? 'профиль сохранён' : 'профиль применён, но браузер не даёт его сохранить');
+  };
+}
+$('myProfile').onclick = viewProfile;
+$('renameBtn').onclick = editProfile;
+$('logoutBtn').onclick = ()=>{ store.del('siteUser'); location.reload(); };
+
+/* ===== лента + глобальный поиск изображений ===== */
+const TOPICS = [['Природа','nature'],['Горы','mountains'],['Город','city night'],['Космос','space'],['Осень','autumn'],['Море','sea'],['Архитектура','architecture'],['Животные','animals'],['Еда','food'],['Арт','art']];
+const liked = new Set(jparse(store.get('likesV2'),[]).map(String));
+const items = {};
+let query='', page=0, loading=false, done=false, token=0;
+
+const ft = u => fetch(u,{signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(9000):undefined});
+
+async function fetchImages(q,p){
+  try{ /* Openverse: открытая база изображений */
+    const r = await ft(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&page=${p}&page_size=20`);
+    if(!r.ok) throw 0;
+    const j = await r.json();
+    return j.results.filter(x=>x.thumbnail).map(x=>({id:x.id,t:x.title||'',th:x.thumbnail,full:x.url,src:x.foreign_landing_url,w:x.width,h:x.height}));
+  }catch(e){}
+  try{ /* запасной вариант: Wikimedia Commons */
+    const r = await ft(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=20&gsroffset=${(p-1)*20}&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json&origin=*`);
+    const j = await r.json();
+    return Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index)
+      .filter(x=>x.imageinfo&&x.imageinfo[0]&&x.imageinfo[0].thumburl)
+      .map(x=>({id:'w'+x.pageid,t:x.title.replace(/^File:|\.\w+$/g,''),th:x.imageinfo[0].thumburl,full:x.imageinfo[0].url,src:x.imageinfo[0].descriptionurl,w:x.imageinfo[0].thumbwidth,h:x.imageinfo[0].thumbheight}));
+  }catch(e){}
+  return null;
+}
+
+function card(it){
+  const c = document.createElement('div'); c.className='card';
+  c.innerHTML = `<img data-id="${esc(it.id)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(it.th)}">
+    <div class="cap"><span>${esc(it.t)}</span><button class="like${liked.has(String(it.id))?' on':''}" data-id="${esc(it.id)}" aria-label="Нравится"><svg class="ic"><use href="#i-heart"/></svg></button></div>`;
+  const im = c.firstElementChild;
+  if(it.w&&it.h) im.style.aspectRatio = it.w+'/'+it.h;
+  im.onerror = ()=>c.remove();
+  return c;
+}
+
+function fallbackCards(){
+  const h = hue(accent), f = document.createDocumentFragment();
+  for(let i=0;i<12;i++){
+    const c = document.createElement('div'); c.className='card';
+    c.innerHTML = `<div style="height:${160+Math.floor(Math.random()*180)}px;background:linear-gradient(${Math.floor(Math.random()*360)}deg,hsl(${(h+i*18)%360} 50% 30%),hsl(${(h+i*18+50)%360} 55% 18%))"></div>`;
+    f.appendChild(c);
+  }
+  $('grid').appendChild(f);
+}
+
+async function loadMore(){
+  if(loading||done) return;
+  loading = true; const my = token; page++;
+  const res = await fetchImages(query,page);
+  if(my!==token) return;
+  loading = false;
+  if(!res){
+    done = true;
+    if(page===1){ fallbackCards(); $('note').textContent='Не удалось загрузить картинки. Проверь интернет или VPN и обнови страницу.'; }
+    return;
+  }
+  if(!res.length){
+    done = true;
+    if(page===1) $('note').textContent='Ничего не нашлось по запросу «'+query+'». Попробуй другое слово (лучше на английском).';
+    return;
+  }
+  const f = document.createDocumentFragment();
+  res.forEach(it=>{ items[it.id]=it; f.appendChild(card(it)); });
+  $('grid').appendChild(f);
+  const fd = $('feed');
+  if(fd.scrollHeight <= fd.clientHeight+300) loadMore();
+}
+
+function runSearch(q,label){
+  query = q; token++; page=0; done=false; loading=false;
+  $('grid').innerHTML=''; $('note').textContent=''; $('feed').scrollTop=0;
+  $('sub').textContent = label ? 'Подборка: '+label : 'Поиск: «'+q+'»';
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c.dataset.q===q));
+  loadMore();
+}
+function initFeed(){
+  if(initFeed.ok) return; initFeed.ok = true;
+  $('chips').innerHTML = TOPICS.map(t=>`<button class="chip gl" data-q="${esc(t[1])}" data-l="${esc(t[0])}">${esc(t[0])}</button>`).join('');
+  const t = TOPICS[Math.floor(Math.random()*TOPICS.length)];
+  runSearch(t[1], t[0]);
+}
+$('chips').addEventListener('click', e=>{
+  const c = e.target.closest('.chip'); if(!c) return;
+  $('q').value=''; $('searchBox').classList.remove('has');
+  runSearch(c.dataset.q, c.dataset.l);
+});
+$('q').addEventListener('input', ()=>$('searchBox').classList.toggle('has', !!$('q').value));
+$('q').addEventListener('keydown', e=>{
+  if(e.key!=='Enter') return;
+  const v = $('q').value.trim(); if(!v) return;
+  $('q').blur(); runSearch(v,'');
+});
+$('qx').onclick = ()=>{ $('q').value=''; $('searchBox').classList.remove('has'); const t=TOPICS[0]; runSearch(t[1],t[0]); };
+$('feed').addEventListener('scroll', ()=>{
+  const f = $('feed');
+  if(f.scrollTop+f.clientHeight > f.scrollHeight-800) loadMore();
+});
+$('grid').addEventListener('click', e=>{
+  const b = e.target.closest('.like');
+  if(b){
+    const id = b.dataset.id;
+    if(liked.has(id)){ liked.delete(id); b.classList.remove('on'); }
+    else { liked.add(id); b.classList.add('on'); say('сохранили в твои лайки'); }
+    store.set('likesV2', JSON.stringify([...liked]));
+    return;
+  }
+  const im = e.target.closest('.card img'); if(!im) return;
+  const it = items[im.dataset.id]; if(!it) return;
+  openModal(`<img class="lbimg" alt="">${it.t?`<p>${esc(it.t)}</p>`:''}${it.src?`<div class="row"><a class="btn" href="${esc(it.src)}" target="_blank" rel="noopener">Источник</a></div>`:''}`, true);
+  const big = $('profileBox').querySelector('img');
+  big.onerror = ()=>{ big.onerror=null; big.src=it.th; };
+  big.src = it.full||it.th;
+});
+
+/* ===== частицы ===== */
+const cv = $('fx'), ctx = cv.getContext('2d');
+let W,H, season = store.get('season')||'autumn', parts = [];
+function size(){
+  const d = window.devicePixelRatio||1; W=innerWidth; H=innerHeight;
+  cv.width=W*d; cv.height=H*d; ctx.setTransform(d,0,0,d,0,0);
+}
+size(); addEventListener('resize', size);
+function initParts(){
+  parts = Array.from({length: season==='autumn'?40:60}, ()=>({
+    x:Math.random()*W, y:Math.random()*H, vy:Math.random()*60+40, vx:Math.random()*60-30,
+    s:Math.random()*8+6, r:Math.random()*360, vr:Math.random()*120-60
+  }));
+}
+let last = performance.now();
+(function loop(now){
+  const dt = Math.min((now-last)/1000,.05); last = now;
+  ctx.clearRect(0,0,W,H);
+  for(const p of parts){
+    p.y+=p.vy*dt; p.x+=p.vx*dt; p.r+=p.vr*dt;
+    if(p.y>H){ p.y=-10; p.x=Math.random()*W; }
+    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r*Math.PI/180); ctx.beginPath();
+    if(season==='autumn'){ ctx.globalAlpha=.8; ctx.fillStyle=accent; ctx.ellipse(0,0,p.s/2,p.s,0,0,Math.PI*2); }
+    else { ctx.globalAlpha=.85; ctx.fillStyle='#fff'; ctx.arc(0,0,p.s/3,0,Math.PI*2); }
+    ctx.fill(); ctx.restore();
+  }
+  requestAnimationFrame(loop);
+})(last);
+
+/* ===== настройки ===== */
+$('openSet').onclick = e=>{ e.stopPropagation(); $('settings').classList.toggle('open'); };
+$('bright').oninput = e=>{
+  document.documentElement.style.setProperty('--dim', (100-e.target.value)/100);
+  store.set('bright', e.target.value);
+};
+function setSeason(s){
+  season=s; store.set('season',s);
+  $('nftIcon').textContent = s==='autumn'?'🍂':'❄️';
+  $('seasonSel').value=s; initParts();
+}
+$('seasonSel').onchange = e=>setSeason(e.target.value);
+$('accentIn').oninput = e=>setTheme(e.target.value);
+let muted=false;
+$('sound').onclick = ()=>{ muted=!muted; $('soundUse').setAttribute('href', muted?'#i-mute':'#i-sound'); };
+
+const sb = store.get('bright'); if(sb){ $('bright').value=sb; $('bright').oninput({target:{value:sb}}); }
+const sa = store.get('accent'); if(sa){ $('accentIn').value=sa; setTheme(sa); }
+setSeason(season);
+</script>
+</body>
+</html>
